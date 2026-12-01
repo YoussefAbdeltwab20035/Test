@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academic Track Recommendation System</title>
+
+  <!-- Bootstrap 5.3 LTR -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- CLEAN SINGLE TOP NAVBAR                    -->
+  <!-- ========================================== -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark-main sticky-top shadow-sm no-print">
+    <div class="container-fluid px-lg-4">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#" onclick="navigateTo('assessment')">
+        <span class="brand-badge"><i class="bi bi-compass-fill"></i></span>
+        <span>AcademicTrack</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavCollapse">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNavCollapse">
+        <!-- Student Navigation (Hidden when in Mentor Mode) -->
+        <ul class="navbar-nav mx-auto gap-1" id="topMainNav">
+          <li class="nav-item">
+            <button class="btn nav-tab-btn active" data-view="assessment" onclick="navigateTo('assessment')">
+              1. Assessment & Discovery
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="btn nav-tab-btn" data-view="roadmap" onclick="navigateTo('roadmap')">
+              2. Interactive Roadmaps
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="btn nav-tab-btn" data-view="lesson" onclick="navigateTo('lesson')">
+              3. Lessons & Tasks
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="btn nav-tab-btn" data-view="portfolio" onclick="navigateTo('portfolio')">
+              4. Portfolio & CV
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="btn nav-tab-btn" data-view="linkedin" onclick="navigateTo('linkedin')">
+              5. LinkedIn Bridge
+            </button>
+          </li>
+        </ul>
+
+        <!-- Right Controls: Level + Role Switcher -->
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold" id="navLevelBadge">
+            <i class="bi bi-trophy-fill me-1"></i> Level 1
+          </span>
+
+          <div class="btn-group btn-group-sm" role="group">
+            <button type="button" class="btn btn-success fw-semibold" id="roleStudentBtn" onclick="switchRole('student')">
+              Student
+            </button>
+            <button type="button" class="btn btn-outline-light" id="roleMentorBtn" onclick="switchRole('mentor')">
+              Mentor <span class="badge bg-danger ms-1 d-none" id="mentorPendingBadge">0</span>
+            </button>
+          </div>
+
+          <button class="btn btn-outline-secondary btn-sm text-light" onclick="resetDemo()" title="Reset Prototype">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Anti-Cheat Warning Strip -->
+  <div id="antiCheatBanner" class="alert alert-danger rounded-0 mb-0 py-2 text-center d-none no-print">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span>
+        <i class="bi bi-shield-lock-fill me-1"></i>
+        <strong>Exam Integrity Active:</strong> Do not switch tabs or leave this window during the test.
+      </span>
+      <span class="badge bg-dark">Violations: <span id="violationCount">0</span> / 2</span>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- VIEW 1: 10-QUESTION DB TEST & DISCOVERY    -->
+  <!-- ========================================== -->
+  <section id="view-assessment" class="app-view container py-4">
+    <!-- Lock Alert -->
+    <div id="examLockAlert" class="alert alert-warning rounded-3 d-none mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <i class="bi bi-lock-fill me-1"></i>
+          <strong>Assessment Locked due to repeated tab switching.</strong>
+          <span id="examLockCountdown" class="ms-2 fw-bold"></span>
+        </div>
+        <button class="btn btn-sm btn-dark" onclick="demoUnlockExam()">Demo: Unlock Now</button>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Left: Database Fundamentals Assessment (10 Questions + Diagram Upload) -->
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" id="dbIntroCard">
+          <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 mb-2" style="width: fit-content;">
+            Step 1 — Prerequisite Assessment
+          </span>
+          <h3 class="fw-bold mb-2">Database Fundamentals Assessment</h3>
+          <p class="text-muted small mb-4">
+            This assessment evaluates your foundational Database knowledge through <strong>9 MCQs</strong> and <strong>1 ERD Diagram Upload (Question 10)</strong> reviewed manually by a Mentor. Once completed, the AI Tutor opens automatically to help you discover your best career track.
+          </p>
+
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-success btn-lg px-4 fw-semibold" onclick="startDatabaseTest()">
+              <i class="bi bi-play-fill me-1"></i> Start Database Test (10 Questions)
+            </button>
+            <button class="btn btn-outline-secondary btn-lg px-4" onclick="skipDatabaseTest()">
+              Skip to AI Track Discovery
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Quiz Form -->
+        <div id="activeQuizContainer" class="card border-0 shadow-sm rounded-4 p-4 d-none">
+          <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+            <div>
+              <h5 class="fw-bold mb-0" id="activeQuizTitle">Assessment</h5>
+              <small class="text-muted" id="activeQuizSubtitle"></small>
+            </div>
+            <span class="badge bg-danger-subtle text-danger px-3 py-2">
+              <i class="bi bi-eye-fill me-1"></i> Anti-Cheat Guard On
+            </span>
+          </div>
+          <div id="activeQuizQuestions"></div>
+          <div class="mt-4 pt-3 border-top d-flex justify-content-between">
+            <button class="btn btn-outline-secondary" onclick="cancelActiveTest()">Cancel</button>
+            <button class="btn btn-success px-4 fw-bold" onclick="submitActiveTest()">
+              Submit & View Result <i class="bi bi-check2-circle ms-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Database Test Result Summary -->
+        <div id="dbResultCard" class="card border-0 shadow-sm rounded-4 p-4 d-none">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold mb-0"><i class="bi bi-clipboard-check text-success me-1"></i> Database Assessment Result</h5>
+            <span class="badge bg-success fs-6" id="dbScoreBadge">0 / 9 MCQs</span>
+          </div>
+          <p class="small text-muted mb-2" id="dbResultMessage"></p>
+          <div id="dbDiagramStatusLine" class="small mb-3"></div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-outline-primary btn-sm" onclick="openLessonById('db-intro')">
+              <i class="bi bi-book me-1"></i> Review Database Lesson
+            </button>
+            <button class="btn btn-success btn-sm" onclick="openChatbotForDiscovery()">
+              <i class="bi bi-robot me-1"></i> Open AI Track Advisor
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Step 2 Track Selection & Placement Test -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+          <span class="badge bg-primary-subtle text-primary rounded-pill mb-2" style="width: fit-content;">
+            Step 2 — Track & Level Selection
+          </span>
+          <h5 class="fw-bold mb-2">Choose Your Academic Track</h5>
+          <p class="small text-muted mb-3">
+            Chat with the AI Tutor to discover your interest, then select a track below to open its interactive roadmap or take an optional Placement Test:
+          </p>
+
+          <div class="vstack gap-2 mb-3">
+            <button class="btn btn-outline-dark text-start d-flex justify-content-between align-items-center p-3 rounded-3"
+              onclick="selectTrackAndPromptPlacement('Frontend Development')">
+              <span><i class="bi bi-window-sidebar text-primary me-2"></i><strong>Frontend Development</strong> <small class="text-muted">(UI & Web)</small></span>
+              <span class="badge bg-success">Full Prototype</span>
+            </button>
+            <button class="btn btn-outline-dark text-start d-flex justify-content-between align-items-center p-3 rounded-3"
+              onclick="selectTrackAndPromptPlacement('Backend Development')">
+              <span><i class="bi bi-hdd-rack text-secondary me-2"></i><strong>Backend Development</strong> <small class="text-muted">(APIs & DB)</small></span>
+              <span class="badge bg-secondary">Roadmap Preview</span>
+            </button>
+            <button class="btn btn-outline-dark text-start d-flex justify-content-between align-items-center p-3 rounded-3"
+              onclick="selectTrackAndPromptPlacement('Data Analysis')">
+              <span><i class="bi bi-bar-chart-line text-info me-2"></i><strong>Data Analysis</strong> <small class="text-muted">(SQL & BI)</small></span>
+              <span class="badge bg-secondary">Roadmap Preview</span>
+            </button>
+            <button class="btn btn-outline-dark text-start d-flex justify-content-between align-items-center p-3 rounded-3"
+              onclick="selectTrackAndPromptPlacement('Cyber Security')">
+              <span><i class="bi bi-shield-shaded text-danger me-2"></i><strong>Cyber Security</strong> <small class="text-muted">(Networks & Sec)</small></span>
+              <span class="badge bg-secondary">Roadmap Preview</span>
+            </button>
+          </div>
+
+          <!-- Optional Placement Box -->
+          <div id="placementBox" class="p-3 rounded-3 bg-light border d-none">
+            <div class="fw-bold small mb-1">
+              Selected Track: <span class="text-primary" id="selectedTrackText">Frontend Development</span>
+            </div>
+            <p class="fs-xs text-muted mb-2">
+              Take an optional Placement Test to start at Intermediate/Advanced, or skip to start at Beginner.
+            </p>
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary btn-sm flex-fill" onclick="startPlacementTest()">
+                Take Placement Test
+              </button>
+              <button class="btn btn-outline-dark btn-sm flex-fill" onclick="skipPlacementTest()">
+                Skip (Beginner)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- VIEW 2: INTERACTIVE MIND-MAP ROADMAPS      -->
+  <!-- ========================================== -->
+  <section id="view-roadmap" class="app-view container py-4 d-none">
+    <!-- Track Switcher Pills (Shows ONLY inside Roadmaps view) -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <h3 class="fw-extrabold mb-0" id="roadmapHeaderTitle">Frontend Developer Roadmap</h3>
+          <span class="badge bg-primary" id="roadmapLevelPill">Beginner Level</span>
+        </div>
+        <p class="text-muted small mb-0">
+          Click any yellow node to mark it as <strong>Learning</strong>, <strong>Done</strong>, or <strong>Skip</strong>, or click a branch to open its lesson.
+        </p>
+      </div>
+
+      <!-- Track Mind-Map Selector -->
+      <div class="btn-group bg-white p-1 rounded-3 border shadow-sm flex-wrap" id="roadmapTrackTabs">
+        <button class="btn btn-sm btn-dark fw-semibold" data-track="Frontend Development" onclick="switchRoadmapTrack('Frontend Development')">Frontend</button>
+        <button class="btn btn-sm btn-light" data-track="Backend Development" onclick="switchRoadmapTrack('Backend Development')">Backend</button>
+        <button class="btn btn-sm btn-light" data-track="Data Analysis" onclick="switchRoadmapTrack('Data Analysis')">Data Analysis</button>
+        <button class="btn btn-sm btn-light" data-track="Cyber Security" onclick="switchRoadmapTrack('Cyber Security')">Cyber Security</button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="card border-0 shadow-sm rounded-3 p-3 mb-4">
+      <div class="d-flex justify-content-between align-items-center small fw-bold mb-1">
+        <span>Roadmap Completion Progress</span>
+        <span class="text-success" id="roadmapPercentText">0%</span>
+      </div>
+      <div class="progress" style="height: 8px;">
+        <div class="progress-bar bg-success" id="roadmapProgressBar" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- roadmap.sh Interactive Node Canvas -->
+    <div class="roadmap-canvas p-4 rounded-4 border shadow-sm mb-4">
+      <div id="roadmapGraphContainer"></div>
+
+      <!-- Capstone Final Project Box -->
+      <div class="roadmap-capstone-box mx-auto mt-4 p-4 rounded-3 bg-white border border-2 border-dark shadow-sm">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <span class="badge bg-dark">Capstone Final Project — Mentor Review</span>
+          <span id="finalProjectMiniStatus" class="small fw-bold text-muted">Not submitted</span>
+        </div>
+        <h6 class="fw-bold mb-1">Build & Deploy an Integrated Web Portfolio on GitHub</h6>
+        <p class="fs-xs text-muted mb-2">
+          Combine HTML5, CSS3, JavaScript, and GitHub workflow. Submit your repository URL below for Mentor evaluation (0–100) and automatic portfolio publishing.
+        </p>
+        <div class="input-group input-group-sm">
+          <input type="url" id="githubRepoInput" class="form-control" placeholder="https://github.com/username/frontend-capstone" />
+          <button class="btn btn-success fw-bold" onclick="submitFinalProject()">
+            <i class="bi bi-github me-1"></i> Submit to Mentor
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- VIEW 3: W3SCHOOLS-STYLE LESSONS & TASKS    -->
+  <!-- ========================================== -->
+  <section id="view-lesson" class="app-view d-none">
+    <div class="w3-layout">
+      <!-- Left Sidebar: Topics -->
+      <aside class="w3-sidebar border-end bg-light" id="w3SidebarList"></aside>
+
+      <!-- Main Lesson Content -->
+      <div class="w3-content p-4 p-lg-5 bg-white">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <span class="badge bg-success-subtle text-success" id="lessonCategoryBadge">Tutorial</span>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" onclick="navigateLesson(-1)">
+              <i class="bi bi-chevron-left"></i> Previous
+            </button>
+            <button class="btn btn-success btn-sm px-3" onclick="navigateLesson(1)">
+              Next <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <h2 class="fw-bold mb-3" id="lessonMainTitle">Lesson Title</h2>
+
+        <!-- Green Progress Bar -->
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="progress flex-fill" style="height: 8px;">
+            <div class="progress-bar bg-success" id="lessonTopProgress" style="width: 20%"></div>
+          </div>
+          <span class="fs-xs text-muted fw-bold" id="lessonStepCounter">Lesson 1 of 5</span>
+        </div>
+
+        <!-- Lesson Body -->
+        <div id="lessonBodyContent" class="mb-4"></div>
+
+        <!-- Mandatory Lesson Approval -->
+        <div class="p-3 rounded-3 bg-success-subtle border border-success mb-4">
+          <div class="form-check mb-0">
+            <input class="form-check-input" type="checkbox" id="lessonApproveCheckbox" onchange="toggleCurrentLessonApprove(this.checked)" />
+            <label class="form-check-label fw-bold text-dark" for="lessonApproveCheckbox">
+              I confirm I have studied this lesson and reviewed the examples (Approve Progress)
+            </label>
+          </div>
+        </div>
+
+        <!-- Quick Quiz (80% Pass Threshold) -->
+        <div class="card border shadow-sm rounded-3 p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold mb-0"><i class="bi bi-patch-question-fill text-success me-1"></i> Lesson Quick Quiz</h5>
+            <span id="lessonQuizBadge" class="badge bg-secondary">Pass Score: 80%</span>
+          </div>
+          <div id="lessonQuizContainer"></div>
+          <button class="btn btn-success btn-sm mt-3 px-4" onclick="submitCurrentLessonQuiz()">
+            Check Answers
+          </button>
+        </div>
+
+        <!-- Cumulative Practical Task (70/100 + 48h Cooldown + Task B) -->
+        <div class="card border-dark shadow-sm rounded-3 p-4 bg-light" id="lessonTaskCard"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- VIEW 4: PORTFOLIO & CV EXPORT              -->
+  <!-- ========================================== -->
+  <section id="view-portfolio" class="app-view container py-4 d-none">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3 no-print">
+      <h4 class="fw-bold mb-0">Verified Student Portfolio & Resume</h4>
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div class="form-check form-switch bg-white px-3 py-2 rounded-pill border">
+          <input class="form-check-input" type="checkbox" id="portfolioPublicToggle" checked onchange="togglePortfolioPublic()" />
+          <label class="form-check-label small fw-bold" for="portfolioPublicToggle">
+            Public Profile (Recommended)
+          </label>
+        </div>
+        <button class="btn btn-primary fw-bold px-4" onclick="exportCV()">
+          <i class="bi bi-file-earmark-pdf-fill me-1"></i> Export CV (PDF)
+        </button>
+      </div>
+    </div>
+
+    <div id="printablePortfolio">
+      <!-- Profile Header + Hexagonal Radar Chart -->
+      <div class="mostaql-card p-4 mb-4">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+              <div class="profile-avatar-ring">
+                <div class="profile-avatar-inner">YA</div>
+                <span class="online-dot" title="Online"></span>
+              </div>
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                  <h4 class="fw-bold mb-0">Youssef Abdel-Tawab</h4>
+                  <span class="badge bg-warning text-dark fw-bold" id="portfolioLevelBadge">Level 1</span>
+                  <span id="portfolioVisibilityBadge" class="badge bg-success-subtle text-success">Public</span>
+                </div>
+                <div class="text-muted small mb-2">
+                  <i class="bi bi-briefcase me-1"></i> <span id="portfolioRoleTitle">Frontend Developer</span>
+                  <span class="mx-2">•</span>
+                  <i class="bi bi-geo-alt me-1"></i> Egypt
+                </div>
+                <p class="small text-secondary mb-0">
+                  Full-Stack & Frontend Developer building responsive, accessible web applications with clean architecture and Git workflows.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5 text-center">
+            <svg id="skillsRadarSvg" width="240" height="190" viewBox="0 0 240 190"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Sidebar + Projects Grid -->
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="mostaql-card p-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+              <h6 class="fw-bold mb-0">Performance Statistics</h6>
+              <button class="btn btn-primary btn-sm no-print" onclick="navigateTo('linkedin')">
+                <i class="bi bi-send-fill me-1"></i> Hire Me
+              </button>
+            </div>
+
+            <div class="stat-row">
+              <span class="text-muted small">Ratings</span>
+              <span class="star-rating fw-bold" id="statStars">☆☆☆☆☆</span>
+            </div>
+
+            <div class="stat-row">
+              <span class="text-muted small">Completed Projects</span>
+              <span class="fw-bold small" id="statProjectsCount">0 Projects</span>
+            </div>
+
+            <div class="stat-row">
+              <span class="text-muted small">Task Completion Rate</span>
+              <div class="d-flex align-items-center gap-2" style="width: 130px;">
+                <span class="fw-bold small" id="statCompletionPct">100%</span>
+                <div class="progress flex-fill" style="height: 8px;">
+                  <div class="progress-bar bg-primary" id="statCompletionBar" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-row">
+              <span class="text-muted small">Member Since</span>
+              <span class="fw-bold small">2 Months Ago</span>
+            </div>
+
+            <div class="stat-row border-0 pb-0">
+              <span class="text-muted small">Status</span>
+              <span class="fw-bold small text-success"><i class="bi bi-circle-fill fs-xs me-1"></i> Online</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="mostaql-card p-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+              <h6 class="fw-bold mb-0"><i class="bi bi-grid-fill text-primary me-1"></i> Verified Work & Projects</h6>
+              <span class="fs-xs text-muted">Auto-published upon passing tasks & mentor reviews</span>
+            </div>
+            <div class="row g-3" id="portfolioProjectsGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- VIEW 5: REAL LINKEDIN BRIDGE & EXCEL       -->
+  <!-- ========================================== -->
+  <section id="view-linkedin" class="app-view container py-4 d-none">
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+          <span class="badge bg-primary mb-2"><i class="bi bi-linkedin me-1"></i> Real LinkedIn Integration</span>
+          <h4 class="fw-bold mb-1">Connect Your Verified Skills to Real LinkedIn Jobs</h4>
+          <p class="text-muted small mb-0">
+            Launch live LinkedIn searches pre-filtered for your chosen track, or import an Excel/CSV file exported from your LinkedIn AI automation workflow.
+          </p>
+        </div>
+        <div class="col-lg-4 d-flex flex-column gap-2">
+          <a id="liveLinkedInJobsLink" href="https://www.linkedin.com/jobs/search/?keywords=Frontend%20Developer&location=Egypt"
+            target="_blank" class="btn btn-primary fw-bold">
+            <i class="bi bi-box-arrow-up-right me-1"></i> Search Live Jobs on LinkedIn
+          </a>
+          <a id="liveLinkedInPeopleLink" href="https://www.linkedin.com/search/results/people/?keywords=Frontend%20Developer%20Egypt"
+            target="_blank" class="btn btn-outline-primary fw-bold">
+            <i class="bi bi-people-fill me-1"></i> Find Professionals in This Track
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h5 class="fw-bold mb-0">LinkedIn Opportunities Sheet (Excel / CSV)</h5>
+          <small class="text-muted">Upload an extracted LinkedIn sheet to inspect roles here, or export a template.</small>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <label class="btn btn-outline-dark btn-sm mb-0">
+            <i class="bi bi-upload me-1"></i> Import LinkedIn Sheet (.xlsx / .csv)
+            <input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importLinkedInExcel(event)" />
+          </label>
+          <button class="btn btn-success btn-sm fw-bold" onclick="exportJobsToExcel()">
+            <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel (.xlsx)
+          </button>
+        </div>
+      </div>
+
+      <div id="linkedInTableContainer">
+        <div class="alert alert-light border text-center py-4 mb-0">
+          <i class="bi bi-linkedin text-primary fs-3 d-block mb-2"></i>
+          <p class="small text-muted mb-0">
+            Click the buttons above to open live <strong>LinkedIn</strong> search results, or import a <code>.xlsx / .csv</code> file to display real scraped job records here.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- VIEW 6: MENTOR DASHBOARD (ERD + CAPSTONE)  -->
+  <!-- ========================================== -->
+  <section id="view-mentor" class="app-view container py-4 d-none">
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-dark-main text-white">
+      <span class="badge bg-success mb-2" style="width: fit-content;">Mentor Review Workspace</span>
+      <h4 class="fw-bold mb-1">Manual Evaluation Queue (Diagrams & Capstone Projects)</h4>
+      <p class="small opacity-75 mb-0">
+        Review student-uploaded ERD diagrams from Question 10 and GitHub capstone repositories, assign scores out of 100, and publish feedback.
+      </p>
+    </div>
+
+    <div id="mentorQueueList" class="vstack gap-4"></div>
+  </section>
+
+  <!-- Toast Notification -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3 no-print" style="z-index: 1080;">
+    <div id="appToast" class="toast align-items-center text-bg-dark border-0 shadow" role="alert">
+      <div class="d-flex">
+        <div class="toast-body fw-semibold" id="appToastBody">Updated</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating AI Tutor Chatbot -->
+  <div class="chatbot-wrapper no-print">
+    <div id="chatbotWindow" class="chatbot-window card shadow-lg border-0 d-none">
+      <div class="card-header bg-dark-main text-white d-flex justify-content-between align-items-center py-2">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-robot text-warning fs-5"></i>
+          <div>
+            <div class="fw-bold small">AI Track & Course Tutor</div>
+            <div class="fs-xs text-light opacity-75">Career Discovery & Course Hints</div>
+          </div>
+        </div>
+        <div class="d-flex gap-1">
+          <button class="btn btn-sm btn-outline-light py-0 px-2" onclick="toggleApiKeyBox()" title="Set AI API Key">
+            <i class="bi bi-key"></i>
+          </button>
+          <button class="btn btn-sm btn-outline-light py-0 px-2" onclick="toggleChatbot()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="apiKeyBox" class="p-2 bg-light border-bottom d-none">
+        <div class="input-group input-group-sm">
+          <input type="password" id="geminiKeyInput" class="form-control" placeholder="Enter Gemini or Groq API Key" />
+          <button class="btn btn-success" onclick="saveGeminiKey()">Save</button>
+        </div>
+      </div>
+
+      <div id="chatMessages" class="card-body chat-messages"></div>
+
+      <div class="card-footer bg-white p-2">
+        <form onsubmit="handleChatSubmit(event)" class="input-group input-group-sm">
+          <input type="text" id="chatInput" class="form-control" placeholder="Ask about tracks or lessons..." required />
+          <button class="btn btn-success" type="submit"><i class="bi bi-send-fill"></i></button>
+        </form>
+      </div>
+    </div>
+
+    <button class="btn btn-dark rounded-pill shadow-lg px-3 py-2 d-flex align-items-center gap-2" onclick="toggleChatbot()">
+      <i class="bi bi-stars text-warning"></i>
+      <span class="fw-bold small">AI Tutor</span>
+    </button>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/antiCheat.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
